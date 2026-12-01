@@ -31,3 +31,20 @@ export function formatarPorTipo(tipo, n) {
   if (tipo === 'roas') return formatarRoas(n);
   return formatarCompacto(n);
 }
+
+/**
+ * Formata um valor intermediário do contador na MESMA escala e com as mesmas casas
+ * do valor final (ex.: final "1,2 mi" → "0,4 mi", "0,9 mi"...). Assim o texto nunca
+ * fica maior que o valor final durante a contagem e não quebra linha.
+ */
+export function formatarComoFinal(tipo, v, final) {
+  if (tipo === 'roas') return formatarRoas(v);
+  const texto = formatarPorTipo(tipo, final);
+  const unidade = / mi$/.test(texto) ? 'mi' : / mil$/.test(texto) ? 'mil' : '';
+  const prefixo = tipo === 'moeda' ? 'R$ ' : '';
+  if (!unidade) return prefixo + Math.round(v).toLocaleString('pt-BR');
+  const casas = /,\d/.test(texto) ? 1 : 0;
+  const n = v / (unidade === 'mi' ? 1e6 : 1e3);
+  const s = n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  return `${prefixo}${s} ${unidade}`;
+}

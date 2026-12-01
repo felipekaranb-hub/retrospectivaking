@@ -37,12 +37,12 @@ a { color: inherit; }
 main { overflow-x: clip; padding-bottom: 8px; }
 
 /* ---------- Temas de painel (contraste AA conferido) ---------- */
-.t-escuro  { --bg: var(--escuro);  --tx: var(--branco); --ac: var(--amarelo); --sv: var(--cinza); }
-.t-preto   { --bg: #000;           --tx: var(--branco); --ac: var(--amarelo); --sv: var(--cinza); }
-.t-amarelo { --bg: var(--amarelo); --tx: var(--tinta);  --ac: var(--tinta);   --sv: #4a4026; }
-.t-lilas   { --bg: var(--lilas);   --tx: var(--tinta);  --ac: var(--tinta);   --sv: #3e3557; }
-.t-azul    { --bg: var(--azul);    --tx: var(--branco); --ac: var(--amarelo); --sv: #e4e8ff; }
-.t-creme   { --bg: var(--creme);   --tx: var(--tinta);  --ac: var(--azul);    --sv: #55524a; }
+.t-escuro  { --bg: var(--escuro);  --tx: var(--branco); --ac: var(--amarelo); --sv: var(--cinza); --sombra: var(--azul); --xz: var(--branco); }
+.t-preto   { --bg: #000;           --tx: var(--branco); --ac: var(--amarelo); --sv: var(--cinza); --sombra: var(--azul); --xz: var(--branco); }
+.t-amarelo { --bg: var(--amarelo); --tx: var(--tinta);  --ac: var(--tinta);   --sv: #4a4026; --sombra: var(--branco); --xz: var(--tinta); }
+.t-lilas   { --bg: var(--lilas);   --tx: var(--tinta);  --ac: var(--tinta);   --sv: #3e3557; --sombra: var(--branco); --xz: var(--tinta); }
+.t-azul    { --bg: var(--azul);    --tx: var(--branco); --ac: var(--amarelo); --sv: #e4e8ff; --sombra: var(--tinta); --xz: var(--branco); }
+.t-creme   { --bg: var(--creme);   --tx: var(--tinta);  --ac: var(--azul);    --sv: #55524a; --sombra: var(--amarelo); --xz: var(--tinta); }
 
 /* ---------- Tela = painel arredondado sobre o fundo escuro ---------- */
 .tela {
@@ -76,6 +76,8 @@ main { overflow-x: clip; padding-bottom: 8px; }
   transform-origin: 0 100%;
 }
 .g1 { font-size: clamp(2.8rem, 14vw, 5rem); }
+/* Sombra chapada nos títulos grandes (acabamento estilo Slush) */
+.g1, .g2 { text-shadow: 3px 3px 0 var(--sombra, transparent); }
 .g2 { font-size: clamp(2.2rem, 10.5vw, 3.6rem); }
 .g3 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
 .frase { font-size: 1.3rem; font-weight: 600; line-height: 1.35; margin: 0; }
@@ -83,6 +85,7 @@ main { overflow-x: clip; padding-bottom: 8px; }
 .suave { color: var(--sv); }
 
 .botao {
+  box-shadow: 4px 4px 0 var(--branco);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -99,8 +102,25 @@ main { overflow-x: clip; padding-bottom: 8px; }
   align-self: flex-start;
 }
 
+/* ---------- Etiqueta de capítulo no topo do painel ---------- */
+.tela > .chip {
+  position: absolute; top: 20px; left: 20px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 99px; border: 2px solid currentColor;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.2;
+}
+
+/* ---------- Detalhe de tabuleiro (tema xadrez da King) ---------- */
+.xadrez::after {
+  content: ''; position: absolute; right: -30px; bottom: -30px; width: 220px; height: 220px; z-index: 0;
+  background: repeating-conic-gradient(var(--xz) 0 25%, transparent 0 50%) 0 0 / 36px 36px;
+  opacity: 0.1; transform: rotate(-12deg); pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 70% 70%, #000 30%, transparent 70%);
+  mask-image: radial-gradient(circle at 70% 70%, #000 30%, transparent 70%);
+}
+
 /* ---------- Cards bento ---------- */
-.bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 10px; }
 .card {
   border: var(--borda);
   border-radius: 22px;
@@ -117,8 +137,8 @@ main { overflow-x: clip; padding-bottom: 8px; }
 .card.c-azul    { background: var(--azul);    color: var(--branco); }
 .card.c-branco  { background: var(--branco);  color: var(--tinta); }
 .card.c-escuro  { background: var(--tinta);   color: var(--branco); }
-.card .num { text-transform: uppercase; font-family: var(--display); font-size: 2.3rem; line-height: 1; transform: skewX(-8deg); transform-origin: 0 100%; }
-.card .rotulo { font-size: 0.85rem; font-weight: 600; line-height: 1.3; }
+.card .num { white-space: nowrap; text-transform: uppercase; font-family: var(--display); font-size: 2.3rem; line-height: 1; transform: skewX(-8deg); transform-origin: 0 100%; }
+.card .rotulo { font-size: 0.85rem; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
 .card em { font-size: 0.85rem; opacity: 0.85; }
 
 /* ---------- Objetos 3D ---------- */

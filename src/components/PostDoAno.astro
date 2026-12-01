@@ -8,6 +8,7 @@ const { c } = Astro.props;
 const post = imagem('posts', c.melhor_post_arquivo);
 ---
 <section class="tela t-preto post" aria-label="O post do ano">
+  <span class="chip">04 · O post do ano</span>
   <div class="holofote" aria-hidden="true"></div>
   <Elemento nome="trofeu" altura={110} pos="top:3%;right:2%" vel={0.25} giro={10} />
   <h2 class="display g2" data-palavras>E o prêmio de post do ano vai para…</h2>
@@ -24,6 +25,7 @@ const post = imagem('posts', c.melhor_post_arquivo);
     position: absolute; inset: 0; z-index: 0;
     background: radial-gradient(ellipse 70% 45% at 50% 55%, rgb(255 236 160 / 0.22), transparent 70%);
   }
+  .post { padding-top: 80px; }
   .post h2 { padding-right: 70px; }
   .moldura {
     margin: 0; padding: 10px; background: var(--amarelo); border: var(--borda); border-radius: 24px;

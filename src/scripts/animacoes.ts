@@ -5,7 +5,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { formatarPorTipo } from '../lib/formato.mjs';
+import { formatarPorTipo, formatarComoFinal } from '../lib/formato.mjs';
 
 const $ = <T extends Element = HTMLElement>(sel: string, raiz: ParentNode = document) => raiz.querySelector<T>(sel as any) as T | null;
 const $$ = <T extends Element = HTMLElement>(sel: string, raiz: ParentNode = document) => Array.from(raiz.querySelectorAll<T>(sel as any)) as T[];
@@ -51,7 +51,8 @@ function abertura(lenis: Lenis, aoTerminar: () => void) {
       ScrollTrigger.refresh();
     },
   })
-    .to('#barra', { scaleX: 1, duration: 1.7, ease: 'power2.inOut' })
+    .from('#abertura .obj-coroa', { y: -120, rotation: -40, opacity: 0, duration: 0.9, ease: 'bounce.out' }, 0)
+    .to('#barra', { scaleX: 1, duration: 1.7, ease: 'power2.inOut' }, 0)
     .to('#calma', { opacity: 1, y: 0, duration: 0.4 }, 0.9)
     .from('#calma', { y: 12, duration: 0.4 }, 0.9)
     .to(el, { autoAlpha: 0, duration: 0.45, ease: 'power2.in', onStart: aoTerminar }, '+=0.5');
@@ -115,32 +116,49 @@ function linhaDoTempo() {
   if (!sec) return;
   const itens = $$('li', sec);
   const objs = $$('.obj-linha', sec);
-  gsap.set(objs, { autoAlpha: 0, scale: 0.4 });
+  const regua = $('#regua-enche', sec);
+  gsap.set(objs, { autoAlpha: 0, scale: 0, xPercent: -50 });
 
   const tl = gsap.timeline({
-    defaults: { ease: 'power3.out' },
-    scrollTrigger: { trigger: sec, start: 'top 8px', end: `+=${itens.length * 45}%`, pin: true, scrub: 0.5 },
+    scrollTrigger: { trigger: sec, start: 'top 8px', end: `+=${itens.length * 70}%`, pin: true, scrub: 0.4 },
   });
   let n = 0;
   let atual: HTMLElement | null = null;
   itens.forEach((li, i) => {
-    const d = Math.max(0.28, 1 - i * 0.1); // cada item chega mais rápido que o anterior
+    const d = Math.max(0.35, 1 - i * 0.09); // cada item chega mais rapido que o anterior
+    const ultimo = i === itens.length - 1;
     const selo = li.classList.contains('selo');
-    tl.from(li, {
-      autoAlpha: 0,
-      xPercent: i % 2 ? 45 : -45,
-      scale: selo || li.classList.contains('final') ? 1.8 : 1.3,
-      duration: d,
-      ease: selo ? 'back.out(2.5)' : 'power3.out',
-    });
+    const alfa = li.classList.contains('riscado') ? 0.4 : 1; // mês antes da entrada: apagado
+    const lado = i % 2 ? 1 : -1;
+    const inicio = tl.duration();
+
+    if (selo) {
+      // carimbo: cai grande e "bate" na tela
+      tl.fromTo(li, { autoAlpha: 0, scale: 3, rotation: -14 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: d, ease: 'back.out(1.4)' }, inicio);
+    } else {
+      tl.fromTo(li,
+        { autoAlpha: 0, scale: 0.25, xPercent: lado * 60, rotation: lado * 10 },
+        { autoAlpha: alfa, scale: 1, xPercent: 0, rotation: lado * -2, duration: d, ease: 'back.out(1.6)' }, inicio);
+    }
+    if (regua) tl.to(regua, { scaleX: Number(li.dataset.mes) / 12, duration: d, ease: 'none' }, inicio);
+
     if (li.dataset.elemento && objs[n]) {
       const o = objs[n++];
-      if (atual) tl.to(atual, { autoAlpha: 0, scale: 0.4, duration: d * 0.6 }, '<');
-      tl.to(o, { autoAlpha: 1, scale: 1, duration: d * 0.8, ease: 'back.out(2)' }, '<');
+      const giro = Number(o.dataset.giro) || 0;
+      if (atual) tl.to(atual, { autoAlpha: 0, y: -160, rotation: `+=${lado * 60}`, scale: 0.5, duration: d * 0.6, ease: 'power2.in' }, inicio);
+      tl.fromTo(o, { autoAlpha: 0, scale: 0, rotation: giro - lado * 90, y: 60 },
+        { autoAlpha: 1, scale: 1, rotation: giro, y: 0, duration: d, ease: 'back.out(2.2)' }, inicio + d * 0.15);
       atual = o;
     }
+
+    if (!ultimo) {
+      // segura um instante e sai voando
+      tl.to(li, { autoAlpha: 0, scale: 1.5, xPercent: -lado * 50, y: -40, duration: d * 0.6, ease: 'power2.in' }, `+=${d * 0.5}`);
+    } else {
+      tl.to(li, { scale: 1.08, duration: 0.3, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+    }
   });
-  tl.to({}, { duration: 0.6 }); // respiro no "COMO ASSIM JÁ É NATAL?"
+  tl.to({}, { duration: 0.6 }); // respiro no "COMO ASSIM JA E NATAL?"
 }
 
 // ---------------------------------------------------------------------------
@@ -153,7 +171,7 @@ function objetos() {
     const sec = el.closest('section')!;
     el.style.transform = '';
     gsap.set(el, { rotation: giro });
-    if (el.classList.contains('obj-linha') || el.id === 'coroa-cai') continue;
+    if (el.classList.contains('obj-linha') || el.id === 'coroa-cai' || el.closest('#abertura')) continue;
 
     gsap.from(el, {
       scale: 0.4, opacity: 0, duration: 0.7, ease: 'back.out(2)',
@@ -196,7 +214,7 @@ function contadores() {
     const tipo = el.dataset.tipo ?? 'numero';
     const sec = el.closest('section')!;
     const especial = sec.classList.contains('especial');
-    const mostrar = (v: number) => (el.textContent = formatarPorTipo(tipo, tipo === 'roas' ? v : Math.round(v)));
+    const mostrar = (v: number) => (el.textContent = formatarComoFinal(tipo, v, valor));
 
     el.style.minHeight = `${el.offsetHeight}px`; // reserva o espaço do número final (nada pula)
     mostrar(0);

@@ -13,10 +13,12 @@ const OBJETO: Record<string, string> = {
   vendas: 'coroa', faturamento: 'trofeu', roas: 'foguete',
 };
 const TEMAS = ['t-amarelo', 't-escuro', 't-lilas', 't-azul'];
-const POSICOES = ['top:5%;right:-4%', 'top:5%;left:-5%', 'bottom:4%;right:-3%'];
+// Nunca no canto superior esquerdo, onde fica a etiqueta.
+const POSICOES = ['top:7%;right:-4%', 'bottom:5%;right:-3%', 'bottom:6%;left:-4%'];
 const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
 ---
 <section class="tela t-preto gala" aria-label="A coroação">
+  <span class="chip">03 · A coroação</span>
   <div class="holofote" aria-hidden="true"></div>
   <div class="tapete" aria-hidden="true"></div>
   <Elemento nome="rei-xadrez" altura={120} pos="bottom:9%;left:6%" vel={0.15} giro={-6} />
@@ -27,13 +29,15 @@ const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
 </section>
 
 {c.metricas.map((m, i) => (
-  <section class:list={['tela', 'metrica', m.especial ? 't-escuro' : TEMAS[i % TEMAS.length], { especial: m.especial }]}
+  <section class:list={['tela', 'metrica', 'xadrez', m.especial ? 't-escuro' : TEMAS[i % TEMAS.length], { especial: m.especial }]}
     aria-label={m.titulo}>
+    <span class="chip">👑 {String(i + 1).padStart(2, '0')} de {String(c.metricas.length).padStart(2, '0')}</span>
     <Elemento nome={OBJETO[m.chave] ?? 'coroa'} altura={m.especial ? 150 : 120}
       pos={m.especial ? 'top:6%;right:4%' : POSICOES[i % POSICOES.length]} vel={0.3} giro={i % 2 ? -12 : 12} />
     {m.especial && <p class="display g3 tambores" data-tambores>🥁 Rufem os tambores…</p>}
     <h3 class="rotulo">{m.titulo}</h3>
-    <p class="display numero destaque" data-contador data-valor={m.valor} data-tipo={m.tipo ?? 'numero'}>{m.formatado}</p>
+    <p class="display numero destaque" data-contador data-valor={m.valor} data-tipo={m.tipo ?? 'numero'}
+      style={`--len:${m.formatado.length}`}>{m.formatado}</p>
     <p class="frase">{m.frase}</p>
     {m.especial && <div class="confete" aria-hidden="true"></div>}
   </section>
@@ -41,12 +45,13 @@ const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
 
 {c.metricas.length > 0 && (
   <section class="tela t-creme resumo" aria-label="Resumo da coroação">
+    <span class="chip">03 · Resumo da noite</span>
     <h2 class="display g2">
       {c.chegouDepois ? <>Desde que você chegou, em {c.mesInicioNome}:</> : <>Seu 2026 em números</>}
     </h2>
     <ul class="bento">
       {c.metricas.map((m, i) => (
-        <li class:list={['card', CORES_CARD[i % CORES_CARD.length], { largo: i === 0 || (i === c.metricas.length - 1 && (c.metricas.length - 1) % 2 === 1) }]} data-surge>
+        <li class:list={['card', CORES_CARD[i % CORES_CARD.length], { largo: i === 0 || m.formatado.length > 7 }]} data-surge>
           <strong class="num">{m.formatado}</strong>
           <span class="rotulo">{m.titulo}</span>
         </li>
@@ -71,8 +76,14 @@ const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
   .nome { overflow-wrap: anywhere; }
   .metrica { gap: 12px; }
   .rotulo { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-  .numero { font-size: clamp(4.2rem, 24vw, 8.5rem); line-height: 0.9; }
-  .especial .numero { font-size: clamp(3.8rem, 20vw, 7.5rem); }
+  /* O número nunca quebra linha: a fonte se ajusta ao comprimento do valor final. */
+  .numero {
+    white-space: nowrap; line-height: 0.9;
+    font-size: min(clamp(4.2rem, 26vw, 9rem), calc((min(100vw, 560px) - 72px) / (var(--len) * 0.5)));
+    text-shadow: 5px 5px 0 var(--sombra);
+  }
+  .rotulo { display: inline-block; }
   .confete { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
   .resumo .bento { margin-top: 8px; }
+  .card .rotulo { font-size: 0.7rem; letter-spacing: 0.05em; }
 </style>

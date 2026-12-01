@@ -10,6 +10,7 @@ const r = c.relacao;
 const selfie = imagem('atendimentos', a.selfie_arquivo);
 ---
 <section class="tela t-creme carta" aria-label="Carta do atendimento">
+  <span class="chip">02 · Uma carta pra você</span>
   <Elemento nome="microfone" altura={110} pos="top:4%;right:2%" vel={0.25} giro={10} />
   <figure class="polaroid">
     {selfie && <Image src={selfie} alt={`Ilustração de ${a.nome}`} width={480} />}
@@ -28,6 +29,7 @@ const selfie = imagem('atendimentos', a.selfie_arquivo);
 </section>
 
 <section class="tela t-lilas" aria-label="Nossos números">
+  <span class="chip">02 · Nossos números</span>
   <Elemento nome="celular" altura={120} pos="top:3%;right:-4%" vel={0.3} giro={14} />
   <h2 class="display g2">Nossos<br />números</h2>
   <ul class="bento">
@@ -59,7 +61,7 @@ const selfie = imagem('atendimentos', a.selfie_arquivo);
   </ul>
 </section>
 
-<section class="tela t-escuro" id="noite" aria-label="Transição para a coroação">
+<section class="tela t-escuro xadrez" id="noite" aria-label="Transição para a coroação">
   <Elemento nome="coroa" altura={170} pos="top:8%;left:50%;margin-left:-105px" vel={0} giro={-6} id="coroa-cai" />
   <div class="espaco" aria-hidden="true"></div>
   <p class="frase" data-palavras>Mas chega de falar de mim.</p>
@@ -68,12 +70,18 @@ const selfie = imagem('atendimentos', a.selfie_arquivo);
 </section>
 
 <style>
-  .carta { justify-content: flex-start; padding-top: 48px; }
+  .carta { justify-content: flex-start; padding-top: 72px; }
   .carta p { margin: 0; }
   .polaroid {
     margin: 0 0 8px; background: #fff; color: var(--tinta); padding: 12px 12px 10px;
     width: min(210px, 56vw); transform: rotate(-5deg); border-radius: 6px; border: var(--borda);
-    box-shadow: 6px 6px 0 var(--tinta);
+    box-shadow: 6px 6px 0 var(--tinta); position: relative;
+  }
+  /* fita adesiva */
+  .polaroid::before {
+    content: ''; position: absolute; top: -14px; left: 50%; width: 92px; height: 28px;
+    transform: translateX(-50%) rotate(4deg); background: rgb(201 182 255 / 0.85);
+    border: 2px solid rgb(29 29 27 / 0.15);
   }
   .polaroid figcaption { text-align: center; font-weight: 600; font-size: 0.85rem; padding-top: 6px; }
   .marca-texto { background: var(--amarelo); padding: 0 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
