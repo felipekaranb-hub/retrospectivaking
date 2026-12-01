@@ -25,7 +25,7 @@ export function iniciarAnimacoes() {
   const intro = animarPalavrasIntro();
   abertura(lenis, () => intro.play());
   animarPalavras();
-  linhaDoTempo();
+  linhaDoTempo(lenis);
   objetos();
   surgir();
   coroaCai();
@@ -111,54 +111,92 @@ function animarPalavras() {
 // ---------------------------------------------------------------------------
 // 4.1 Tela 2: meses e eventos voando, ritmo acelerando com o scroll.
 // ---------------------------------------------------------------------------
-function linhaDoTempo() {
+function linhaDoTempo(lenis: Lenis) {
   const sec = $('#linha');
   if (!sec) return;
   const itens = $$('li', sec);
   const objs = $$('.obj-linha', sec);
   const regua = $('#regua-enche', sec);
+  const dica = $('#linha-dica', sec);
   gsap.set(objs, { autoAlpha: 0, scale: 0, xPercent: -50 });
 
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: sec, start: 'top 8px', end: `+=${itens.length * 70}%`, pin: true, scrub: 0.4 },
-  });
+  // Animação por TEMPO (não pela rolagem): no celular, um "peteleco" no dedo atravessava o ano inteiro
+  // de uma vez. Agora a tela para, o ano passa acelerando (~5s) e a rolagem volta. Um toque acelera.
+  const tl = gsap.timeline({ paused: true });
   let n = 0;
   let atual: HTMLElement | null = null;
   itens.forEach((li, i) => {
-    const d = Math.max(0.35, 1 - i * 0.09); // cada item chega mais rapido que o anterior
+    // Cada item chega mais rápido e fica menos tempo que o anterior. Meses riscados (antes do cliente chegar) voam.
+    const pressa = li.classList.contains('riscado') ? 0.65 : 1;
+    const entra = Math.max(0.22, 0.42 - i * 0.03) * pressa;
+    const segura = Math.max(0.14, 0.4 - i * 0.04) * pressa;
     const ultimo = i === itens.length - 1;
     const selo = li.classList.contains('selo');
-    const alfa = li.classList.contains('riscado') ? 0.4 : 1; // mês antes da entrada: apagado
+    const alfa = li.classList.contains('riscado') ? 0.4 : 1;
     const lado = i % 2 ? 1 : -1;
     const inicio = tl.duration();
 
     if (selo) {
-      // carimbo: cai grande e "bate" na tela
-      tl.fromTo(li, { autoAlpha: 0, scale: 3, rotation: -14 }, { autoAlpha: 1, scale: 1, rotation: -4, duration: d, ease: 'back.out(1.4)' }, inicio);
+      tl.fromTo(li, { autoAlpha: 0, scale: 3, rotation: -14 },
+        { autoAlpha: 1, scale: 1, rotation: -4, duration: entra + 0.15, ease: 'back.out(1.4)' }, inicio);
     } else {
       tl.fromTo(li,
         { autoAlpha: 0, scale: 0.25, xPercent: lado * 60, rotation: lado * 10 },
-        { autoAlpha: alfa, scale: 1, xPercent: 0, rotation: lado * -2, duration: d, ease: 'back.out(1.6)' }, inicio);
+        { autoAlpha: alfa, scale: 1, xPercent: 0, rotation: lado * -2, duration: entra, ease: 'back.out(1.6)' }, inicio);
     }
-    if (regua) tl.to(regua, { scaleX: Number(li.dataset.mes) / 12, duration: d, ease: 'none' }, inicio);
+    if (regua) tl.to(regua, { scaleX: Number(li.dataset.mes) / 12, duration: entra, ease: 'power1.out' }, inicio);
 
     if (li.dataset.elemento && objs[n]) {
       const o = objs[n++];
       const giro = Number(o.dataset.giro) || 0;
-      if (atual) tl.to(atual, { autoAlpha: 0, y: -160, rotation: `+=${lado * 60}`, scale: 0.5, duration: d * 0.6, ease: 'power2.in' }, inicio);
+      if (atual) tl.to(atual, { autoAlpha: 0, y: -160, rotation: `+=${lado * 60}`, scale: 0.5, duration: entra * 0.6, ease: 'power2.in' }, inicio);
       tl.fromTo(o, { autoAlpha: 0, scale: 0, rotation: giro - lado * 90, y: 60 },
-        { autoAlpha: 1, scale: 1, rotation: giro, y: 0, duration: d, ease: 'back.out(2.2)' }, inicio + d * 0.15);
+        { autoAlpha: 1, scale: 1, rotation: giro, y: 0, duration: entra + 0.1, ease: 'back.out(2.2)' }, inicio + entra * 0.15);
       atual = o;
     }
 
     if (!ultimo) {
-      // segura um instante e sai voando
-      tl.to(li, { autoAlpha: 0, scale: 1.5, xPercent: -lado * 50, y: -40, duration: d * 0.6, ease: 'power2.in' }, `+=${d * 0.5}`);
+      tl.to(li, { autoAlpha: 0, scale: 1.5, xPercent: -lado * 50, y: -40, duration: entra * 0.5, ease: 'power2.in' },
+        `+=${selo ? segura + 0.45 : segura}`);
     } else {
-      tl.to(li, { scale: 1.08, duration: 0.3, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+      tl.to(li, { scale: 1.1, duration: 0.25, yoyo: true, repeat: 1, ease: 'sine.inOut' }, '+=0.1');
     }
   });
-  tl.to({}, { duration: 0.6 }); // respiro no "COMO ASSIM JA E NATAL?"
+  if (dica) tl.to(dica, { autoAlpha: 0, duration: 0.3 }, '-=0.3');
+
+  // Trava a rolagem enquanto o ano passa (Lenis + toque/roda, para cobrir o iPhone).
+  const bloquear = (e: Event) => e.preventDefault();
+  const travar = () => {
+    lenis.stop();
+    window.addEventListener('touchmove', bloquear, { passive: false });
+    window.addEventListener('wheel', bloquear, { passive: false });
+  };
+  const destravar = () => {
+    window.removeEventListener('touchmove', bloquear);
+    window.removeEventListener('wheel', bloquear);
+    lenis.start();
+  };
+  tl.eventCallback('onComplete', destravar);
+  // Segurança: nunca deixa a rolagem travada por mais de 12s.
+  const seguranca = () => window.setTimeout(() => { if (tl.progress() < 1) tl.progress(1); destravar(); }, 12000);
+
+  // Um toque na tela acelera o resto.
+  sec.addEventListener('click', () => { if (tl.isActive()) tl.timeScale(3); });
+  (window as any).__linhaDuracao = () => tl.duration();
+
+  ScrollTrigger.create({
+    trigger: sec,
+    start: 'top 35%',
+    once: true,
+    onEnter: () => {
+      travar();
+      seguranca();
+      // Encaixa a tela no topo antes de começar.
+      lenis.scrollTo(sec, { offset: -8, duration: 0.5, force: true, onComplete: () => tl.play() });
+      // Se o encaixe não terminar (rolagem nativa no toque), começa assim mesmo.
+      window.setTimeout(() => { if (!tl.isActive() && tl.progress() === 0) tl.play(); }, 650);
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------
