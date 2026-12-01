@@ -1,17 +1,31 @@
 ---
-// 4.0 Abertura (loading). Na etapa 5 vira uma tela de carregamento animada por cima do conteúdo.
+// 4.0 Abertura (loading). Com JS e animação liberada, vira uma tela por cima do conteúdo
+// e some sozinha. Sem JS ou com movimento reduzido, é só a primeira tela da página.
 import LogoKing from './LogoKing.astro';
 ---
-<section class="tela abertura" aria-label="Abertura">
+<section class="tela t-preto abertura" id="abertura" aria-label="Abertura">
   <LogoKing tamanho="g" />
-  <div class="barra" aria-hidden="true"><span></span></div>
-  <p class="display carregando">Carregando seu 2026…</p>
-  <p class="suave">Calma, foi muita coisa.</p>
+  <div class="barra" aria-hidden="true"><span id="barra"></span></div>
+  <div class="textos">
+    <p class="display g3" id="carregando">Carregando seu 2026…</p>
+    <p class="suave calma" id="calma">Calma, foi muita coisa.</p>
+  </div>
 </section>
 
 <style>
-  .abertura { align-items: center; text-align: center; background: #000; max-width: none; }
-  .barra { width: min(260px, 70vw); height: 8px; border-radius: 99px; background: #333; overflow: hidden; }
-  .barra span { display: block; width: 100%; height: 100%; background: var(--amarelo); }
-  .carregando { font-size: 2rem; }
+  .abertura { align-items: center; text-align: center; gap: 28px; }
+  .barra { width: min(260px, 70vw); height: 10px; border-radius: 99px; background: #333; overflow: hidden; }
+  .barra span { display: block; width: 100%; height: 100%; background: var(--amarelo); transform-origin: left; }
+  .textos { display: grid; gap: 10px; justify-items: center; }
+  .calma { margin: 0; }
+
+  :global(html.anima) .abertura {
+    position: fixed; inset: 0; z-index: 100; margin: 0; width: auto; max-width: none;
+    min-height: 0; border-radius: 0;
+    /* Segurança: se o JS travar, a abertura some sozinha depois de 5s. */
+    animation: some-abertura 0.4s 5s forwards;
+  }
+  :global(html.anima) .abertura .barra span { transform: scaleX(0); }
+  :global(html.anima) .abertura .calma { opacity: 0; }
+  @keyframes some-abertura { to { opacity: 0; visibility: hidden; } }
 </style>

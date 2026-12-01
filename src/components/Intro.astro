@@ -2,47 +2,63 @@
 // 4.1 Introdução — "Que ano, hein?"
 import { Image } from 'astro:assets';
 import { imagem } from '../lib/imagens';
+import Elemento from './Elemento.astro';
 
 const { c } = Astro.props;
 const logo = imagem('clientes', c.logo_arquivo);
 ---
-<section class="tela" aria-label="Introdução">
+<section class="tela t-amarelo intro" id="intro" aria-label="Introdução">
+  <Elemento nome="coroa" altura={110} pos="top:5%;right:-4%" vel={0.35} giro={14} />
+  <Elemento nome="calendario" altura={100} pos="bottom:4%;left:-5%" vel={-0.2} giro={-10} />
   {logo && <Image src={logo} alt={`Logo ${c.nome_exibicao}`} width={192} class="logo-cliente" />}
-  <h1 class="display grande">Seja bem-vindo à sua retrospectiva, <span class="destaque">{c.nome_exibicao}</span>.</h1>
-  <p>
+  <h1 class="display g2" data-palavras>Seja bem-vindo à sua retrospectiva, <span class="destaque">{c.nome_exibicao}</span>.</h1>
+  <p class="frase" data-palavras>
     {c.chegouDepois
       ? <>Aqui a gente vai falar sobre o seu ano, desde que você chegou, em {c.mesInicioNome}…</>
       : <>Aqui a gente vai falar sobre o seu ano…</>}
   </p>
-  <p class="display media">…e que ano, hein?</p>
+  <p class="display g2 hein" data-palavras>…e que ano, hein?</p>
 </section>
 
-<section class="tela linha" aria-label="O ano voando">
+<section class="tela t-escuro linha" id="linha" aria-label="O ano voando">
+  {c.linhaDoTempo.filter((i) => i.elemento && !i.riscado).map((i, n, todos) => (
+    <Elemento nome={i.elemento} altura={96} pos="top:5%;right:5%" vel={0}
+      giro={n % 2 ? 10 : -10} class:list={['obj-linha', n === todos.length - 1 && 'ultimo']} />
+  ))}
   <ol>
     {c.linhaDoTempo.map((item) => (
-      <li class:list={['display', { riscado: item.riscado, selo: item.selo, final: item.final }]}>
-        {item.riscado ? <s>{item.texto}</s> : item.texto}
+      <li class:list={{ riscado: item.riscado, selo: item.selo, final: item.final }} data-elemento={!item.riscado ? item.elemento : undefined}>
+        <span class="display">{item.riscado ? <s>{item.texto}</s> : item.texto}</span>
       </li>
     ))}
   </ol>
 </section>
 
-<section class="tela" aria-label="Transição">
-  <p class="media-texto">No meio de tanta coisa acontecendo, alguém segurou as pontas do seu Instagram.</p>
-  <p class="display grande destaque">Prazer, sou eu.</p>
+<section class="tela t-azul" id="prazer" aria-label="Transição">
+  <Elemento nome="celular" altura={150} pos="top:7%;right:-6%" vel={0.3} giro={12} />
+  <p class="frase" data-palavras>No meio de tanta coisa acontecendo, alguém segurou as pontas do seu Instagram.</p>
+  <p class="display g1 destaque" data-palavras>Prazer, sou eu.</p>
 </section>
 
 <style>
-  .logo-cliente { width: 96px; height: 96px; object-fit: contain; }
-  .grande { font-size: clamp(2.6rem, 12vw, 4.5rem); }
-  .media { font-size: clamp(2rem, 9vw, 3rem); }
-  .media-texto { font-size: 1.4rem; font-weight: 600; }
-  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  li { font-size: clamp(2.4rem, 13vw, 4.5rem); }
-  li.riscado { opacity: 0.3; }
-  li.selo {
-    color: var(--fundo); background: var(--amarelo); padding: 6px 12px; border-radius: 12px;
-    font-size: clamp(1.8rem, 9vw, 3rem); justify-self: start;
+  .logo-cliente {
+    width: 84px; height: 84px; object-fit: contain; border-radius: 50%;
+    background: var(--branco); border: var(--borda); padding: 4px;
   }
-  li.final { color: var(--amarelo); }
+  .intro { justify-content: center; }
+  .hein { margin-top: 8px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  li { font-size: clamp(2.2rem, 12vw, 3.6rem); }
+  li .display { display: inline-block; }
+  li.riscado { opacity: 0.35; }
+  li.selo { justify-self: start; margin: 6px 0; }
+  li.selo .display {
+    color: var(--tinta); background: var(--amarelo); padding: 8px 14px; border-radius: 14px;
+    font-size: clamp(1.35rem, 6.6vw, 2.4rem); border: var(--borda); box-shadow: 4px 4px 0 var(--lilas);
+    white-space: nowrap;
+  }
+  li.final { color: var(--amarelo); margin-top: 6px; }
+  /* Sem animação, só o último objeto da linha do tempo aparece. */
+  .obj-linha { opacity: 0; }
+  .obj-linha.ultimo { opacity: 1; }
 </style>

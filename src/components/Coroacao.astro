@@ -1,44 +1,78 @@
 ---
 // 4.3 A coroação — uma métrica por tela, na ordem fixa, pulando o que não existe.
+import Elemento from './Elemento.astro';
+
 const { c } = Astro.props;
 const nomeCaixaAlta = c.nome_exibicao.toLocaleUpperCase('pt-BR');
+
+// Um objeto por tela de métrica (no máximo 2–3 por tela, os números precisam respirar).
+const OBJETO: Record<string, string> = {
+  conteudos_publicados: 'celular', alcance: 'foguete', visualizacoes: 'rei-xadrez', visitas_perfil: 'celular',
+  novos_seguidores: 'coracao-like', engajamento: 'microfone', curtidas: 'coracao-like', comentarios: 'microfone',
+  compartilhamentos: 'foguete', cliques_link: 'celular', conversas_iniciadas: 'microfone', leads: 'rei-xadrez',
+  vendas: 'coroa', faturamento: 'trofeu', roas: 'foguete',
+};
+const TEMAS = ['t-amarelo', 't-escuro', 't-lilas', 't-azul'];
+const POSICOES = ['top:5%;right:-4%', 'top:5%;left:-5%', 'bottom:4%;right:-3%'];
+const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
 ---
-<section class="tela gala" aria-label="A coroação">
-  <p class="display media">Senhoras e senhores…</p>
-  <p>com vocês, a estrela de 2026:</p>
-  <h2 class="display grande destaque">{nomeCaixaAlta} 👑</h2>
+<section class="tela t-preto gala" aria-label="A coroação">
+  <div class="holofote" aria-hidden="true"></div>
+  <div class="tapete" aria-hidden="true"></div>
+  <Elemento nome="rei-xadrez" altura={120} pos="bottom:9%;left:6%" vel={0.15} giro={-6} />
+  <Elemento nome="coroa" altura={90} pos="top:9%;right:6%" vel={0.35} giro={12} />
+  <p class="display g2" data-palavras>Senhoras e senhores…</p>
+  <p class="frase" data-palavras>com vocês, a estrela de 2026:</p>
+  <h2 class="display g1 destaque nome" data-surge>{nomeCaixaAlta} 👑</h2>
 </section>
 
-{c.metricas.map((m) => (
-  <section class:list={['tela', 'metrica', { especial: m.especial }]} aria-label={m.titulo}>
-    {m.especial && <p class="display media">🥁 Rufem os tambores…</p>}
+{c.metricas.map((m, i) => (
+  <section class:list={['tela', 'metrica', m.especial ? 't-escuro' : TEMAS[i % TEMAS.length], { especial: m.especial }]}
+    aria-label={m.titulo}>
+    <Elemento nome={OBJETO[m.chave] ?? 'coroa'} altura={m.especial ? 150 : 120}
+      pos={m.especial ? 'top:6%;right:4%' : POSICOES[i % POSICOES.length]} vel={0.3} giro={i % 2 ? -12 : 12} />
+    {m.especial && <p class="display g3 tambores" data-tambores>🥁 Rufem os tambores…</p>}
     <h3 class="rotulo">{m.titulo}</h3>
-    <p class="display numero destaque" data-valor={m.valor} data-tipo={m.tipo ?? 'numero'}>{m.formatado}</p>
+    <p class="display numero destaque" data-contador data-valor={m.valor} data-tipo={m.tipo ?? 'numero'}>{m.formatado}</p>
     <p class="frase">{m.frase}</p>
+    {m.especial && <div class="confete" aria-hidden="true"></div>}
   </section>
 ))}
 
 {c.metricas.length > 0 && (
-  <section class="tela" aria-label="Resumo da coroação">
-    <h2 class="display media">
+  <section class="tela t-creme resumo" aria-label="Resumo da coroação">
+    <h2 class="display g2">
       {c.chegouDepois ? <>Desde que você chegou, em {c.mesInicioNome}:</> : <>Seu 2026 em números</>}
     </h2>
     <ul class="bento">
-      {c.metricas.map((m) => (
-        <li><strong class="display">{m.formatado}</strong><span>{m.titulo}</span></li>
+      {c.metricas.map((m, i) => (
+        <li class:list={['card', CORES_CARD[i % CORES_CARD.length], { largo: i === 0 || (i === c.metricas.length - 1 && (c.metricas.length - 1) % 2 === 1) }]} data-surge>
+          <strong class="num">{m.formatado}</strong>
+          <span class="rotulo">{m.titulo}</span>
+        </li>
       ))}
     </ul>
   </section>
 )}
 
 <style>
-  .grande { font-size: clamp(2.8rem, 14vw, 5rem); overflow-wrap: anywhere; }
-  .media { font-size: clamp(2rem, 9vw, 3rem); }
-  .rotulo { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-  .numero { font-size: clamp(4.5rem, 26vw, 9rem); }
-  .frase { font-size: 1.3rem; font-weight: 600; }
-  .bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .bento li { border: 3px solid var(--branco); border-radius: 18px; padding: 12px; display: grid; gap: 2px; }
-  .bento strong { font-size: 2rem; color: var(--amarelo); font-weight: 400; }
-  .bento span { font-size: 0.85rem; font-weight: 600; }
+  .gala { text-align: center; align-items: center; }
+  .holofote {
+    position: absolute; inset: -20% -40% 30%; z-index: 0;
+    background: radial-gradient(ellipse 42% 60% at 50% 30%, rgb(255 236 160 / 0.28), transparent 70%);
+  }
+  .tapete {
+    position: absolute; left: 50%; bottom: 0; width: 70%; height: 34%; z-index: 0;
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(90deg, var(--lilas) 0 22px, #b9a2f8 22px 44px);
+    clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+    opacity: 0.9;
+  }
+  .nome { overflow-wrap: anywhere; }
+  .metrica { gap: 12px; }
+  .rotulo { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+  .numero { font-size: clamp(4.2rem, 24vw, 8.5rem); line-height: 0.9; }
+  .especial .numero { font-size: clamp(3.8rem, 20vw, 7.5rem); }
+  .confete { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .resumo .bento { margin-top: 8px; }
 </style>

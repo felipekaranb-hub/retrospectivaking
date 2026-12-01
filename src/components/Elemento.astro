@@ -1,21 +1,29 @@
 ---
-// Objeto 3D de imagens/elementos/. Se o PNG não existir, mostra um emoji como placeholder.
-// Dimensionado pela ALTURA visual (os objetos têm proporções diferentes).
+// Objeto 3D de imagens/elementos/ (PNG pronto, sem reprocessar o original).
+// Se o arquivo não existir, usa um emoji como placeholder.
+// Dimensionado pela ALTURA visual: objetos altos (microfone, rei) recebem mais altura.
+//   pos: posição absoluta dentro da tela, ex.: "top:6%;right:-6%"
+//   vel: velocidade do parallax (0 = parado; positivo desce mais devagar que a rolagem)
+//   giro: rotação inicial em graus
 import { Image } from 'astro:assets';
 import { elemento } from '../lib/imagens';
 
 const PLACEHOLDER: Record<string, string> = {
-  coroa: '👑', 'rei-xadrez': '♚', trofeu: '🏆', microfone: '🎤', 'coracao-like': '❤️', celular: '📱',
-  bola: '⚽', santinho: '🗳️', 'sol-el-nino': '☀️', 'gorro-natal': '🎅', calendario: '📅', foguete: '🚀',
+  coroa: '👑', 'rei-xadrez': '♚', trofeu: '🏆', microfone: '🎤', 'coracao-like': '💛', celular: '📱',
+  bola: '⚽', santinho: '🗳️', 'sol-el-nino': '😎', 'gorro-natal': '🎅', calendario: '📅', foguete: '🚀',
   confete: '🎉', holofote: '🔦',
 };
+// Fator de altura visual: objetos altos e estreitos precisam de mais altura para "pesar" igual.
+const FATOR: Record<string, number> = { microfone: 1.35, 'rei-xadrez': 1.35, trofeu: 1.1 };
 
-interface Props { nome: string; altura?: number; class?: string }
-const { nome, altura = 120, class: classe } = Astro.props;
+interface Props { nome: string; altura?: number; pos?: string; vel?: number; giro?: number; class?: string; id?: string }
+const { nome, altura = 120, pos = '', vel = 0.2, giro = 0, class: classe, id } = Astro.props;
 const img = elemento(nome);
+const h = Math.round(altura * (FATOR[nome] ?? 1));
 ---
-{img
-  ? <Image src={img} alt="" aria-hidden="true" class:list={['elemento', classe]}
-      height={altura * 2} style={`height:${altura}px;width:auto`} loading="lazy" />
-  : <span class:list={['elemento', 'placeholder', classe]} aria-hidden="true"
-      style={`font-size:${altura * 0.8}px;line-height:1`}>{PLACEHOLDER[nome] ?? '★'}</span>}
+<span class:list={['obj', `obj-${nome}`, classe]} id={id} data-vel={vel} data-giro={giro}
+  style={`${pos};--giro:${giro}deg;transform:rotate(var(--giro))`} aria-hidden="true">
+  {img
+    ? <Image src={img} alt="" height={h * 2} style={`height:${h}px`} loading="lazy" decoding="async" />
+    : <span class="placeholder" style={`font-size:${h * 0.8}px;line-height:1`}>{PLACEHOLDER[nome] ?? '★'}</span>}
+</span>

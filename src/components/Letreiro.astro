@@ -1,0 +1,47 @@
+---
+// Faixas de letreiro inclinadas entre seções, correndo em sentidos opostos.
+interface Props { cores?: [string, string] }
+const { cores = ['amarelo', 'lilas'] } = Astro.props;
+const repeticoes = Array.from({ length: 4 });
+---
+<div class="letreiro" aria-hidden="true">
+  {cores.map((cor, i) => (
+    <div class:list={['faixa', `f-${cor}`, i === 1 && 'volta']}>
+      <div class="trilho">
+        {[0, 1].map(() => (
+          <div class="bloco">
+            {repeticoes.map(() => (
+              <span>RETROSPECTIVA 2026 <svg class="coroinha" viewBox="0 0 24 20"><path d="M2 18h20l2-14-6 5-6-8-6 8-6-5z" fill="currentColor"/></svg> KING MARKETING <svg class="coroinha" viewBox="0 0 24 20"><path d="M2 18h20l2-14-6 5-6-8-6 8-6-5z" fill="currentColor"/></svg></span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .letreiro { overflow: hidden; padding: 34px 0; margin: 0 -8px; }
+  .faixa {
+    width: 130%; margin-left: -15%;
+    border-block: var(--borda);
+    transform: rotate(-4deg);
+    overflow: hidden;
+  }
+  .faixa.volta { transform: rotate(3deg); margin-top: -6px; }
+  .f-amarelo { background: var(--amarelo); color: var(--tinta); }
+  .f-lilas { background: var(--lilas); color: var(--tinta); }
+  .f-azul { background: var(--azul); color: var(--branco); }
+  .f-branco { background: var(--branco); color: var(--tinta); }
+  .trilho { display: flex; width: max-content; animation: corre 22s linear infinite; }
+  .volta .trilho { animation-direction: reverse; }
+  .bloco { display: flex; }
+  .bloco span {
+    font-family: var(--display); font-size: 1.7rem; line-height: 1; padding: 10px 0;
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 14px; padding-right: 14px;
+    transform: skewX(-8deg);
+  }
+  .coroinha { width: 1.1em; height: 0.9em; }
+  @keyframes corre { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .trilho { animation: none; } }
+</style>

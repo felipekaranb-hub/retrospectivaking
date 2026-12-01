@@ -34,30 +34,8 @@ export const COLUNAS_CLIENTE = {
     'rel_mensagens', 'rel_audio_mais_longo_min', 'rel_resposta_mais_tarde', 'rel_emoji', 'rel_frase_vezes'],
 };
 
-// ---------------------------------------------------------------------------
-// Formatação pt-BR
-// ---------------------------------------------------------------------------
-const umaCasa = (n) => {
-  const r = Math.round(n * 10) / 10;
-  return r.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-};
-
-/** 3200000 → "3,2 mi" · 48500 → "48,5 mil" · 930 → "930" */
-export function formatarCompacto(n) {
-  const abs = Math.abs(n);
-  if (abs >= 1e6 || Math.round(abs / 100) / 10 >= 1000) return `${umaCasa(n / 1e6)} mi`;
-  if (abs >= 1000) return `${umaCasa(n / 1000)} mil`;
-  return Math.round(n).toLocaleString('pt-BR');
-}
-
-/** 4812 → "4.812" */
-export const formatarInteiro = (n) => Math.round(n).toLocaleString('pt-BR');
-
-/** 186000 → "R$ 186 mil" */
-export const formatarMoeda = (n) => `R$ ${formatarCompacto(n)}`;
-
-/** 7.4 → "7,4x" */
-export const formatarRoas = (n) => `${umaCasa(n)}x`;
+import { formatarCompacto, formatarInteiro, formatarMoeda, formatarRoas } from './formato.mjs';
+export { formatarCompacto, formatarInteiro, formatarMoeda, formatarRoas };
 
 // ---------------------------------------------------------------------------
 // Métricas (ordem fixa da coroação, seção 4.3)
@@ -138,14 +116,14 @@ function sortear(semente, lista) {
 // `mes` indica em que mês do ano o item "acontece", para riscar o que veio
 // antes da entrada do cliente. Nada de time, placar, candidato ou partido.
 export const LINHA_DO_TEMPO = [
-  { texto: 'JANEIRO.', mes: 1, ehMes: true },
+  { texto: 'JANEIRO.', mes: 1, ehMes: true, elemento: 'calendario' },
   { texto: 'FEVEREIRO.', mes: 2, ehMes: true },
   { texto: 'CARNAVAL?', mes: 2 },
-  { texto: 'COPA?!', mes: 6 },
+  { texto: 'COPA?!', mes: 6, elemento: 'bola' },
   { texto: 'BRASIL, CALMA.', mes: 7 },
-  { texto: 'EL NIÑO?!', mes: 9 },
-  { texto: 'ELEIÇÕES?!', mes: 10 },
-  { texto: 'COMO ASSIM JÁ É NATAL?', mes: 12, final: true },
+  { texto: 'EL NIÑO?!', mes: 9, elemento: 'sol-el-nino' },
+  { texto: 'ELEIÇÕES?!', mes: 10, elemento: 'santinho' },
+  { texto: 'COMO ASSIM JÁ É NATAL?', mes: 12, final: true, elemento: 'gorro-natal' },
 ];
 
 export function montarLinhaDoTempo(mesInicio) {
@@ -154,7 +132,7 @@ export function montarLinhaDoTempo(mesInicio) {
   let seloInserido = false;
   for (const item of LINHA_DO_TEMPO) {
     if (!seloInserido && item.mes >= mesInicio) {
-      itens.push({ texto: `${MESES[mesInicio - 1].toUpperCase()}: VOCÊ CHEGOU. 👑`, selo: true });
+      itens.push({ texto: `${MESES[mesInicio - 1].toUpperCase()}: VOCÊ CHEGOU. 👑`, selo: true, elemento: 'coroa' });
       seloInserido = true;
       // Se o próprio item é o nome do mês de entrada, o selo o substitui.
       if (item.ehMes && item.mes === mesInicio) continue;
