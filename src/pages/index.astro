@@ -1,0 +1,48 @@
+---
+// Página inicial.
+// - Modo aprovação (MODO=aprovacao): lista os clientes FICTÍCIOS para quem vai aprovar.
+// - Produção: página genérica, sem listar ninguém.
+import Base from '../layouts/Base.astro';
+import LogoKing from '../components/LogoKing.astro';
+import { dados, modoAprovacao, url } from '../lib/site';
+
+const clientes = modoAprovacao ? dados().clientes : [];
+---
+<Base titulo="Retrospectiva 2026 · King Marketing">
+  <main class="tela">
+    <LogoKing tamanho="g" />
+    {modoAprovacao ? (
+      <>
+        <h1 class="display titulo">Retrospectiva 2026 · site de exemplo</h1>
+        <p class="suave">Prévia para aprovação, com clientes e atendimento <strong>fictícios</strong>. Esta lista não existe na versão final.</p>
+        <ul class="lista">
+          {clientes.map((c) => (
+            <li>
+              <a href={url(`${c.slug}/`)}>
+                <strong>{c.nome_exibicao}</strong>
+                <span class="suave">
+                  {c.metricas.length} métricas · {c.chegouDepois ? `desde ${c.mesInicioNome}` : 'ano inteiro'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      <>
+        <h1 class="display titulo">Retrospectiva 2026</h1>
+        <p>Essa retrospectiva é só pra quem recebeu o link. 👑</p>
+      </>
+    )}
+  </main>
+</Base>
+
+<style>
+  .titulo { font-size: clamp(2.2rem, 10vw, 3.4rem); }
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .lista a {
+    display: grid; gap: 4px; padding: 16px 20px; border: 3px solid var(--branco); border-radius: 20px;
+    color: var(--branco); text-decoration: none;
+  }
+  .lista strong { font-size: 1.25rem; color: var(--amarelo); }
+</style>

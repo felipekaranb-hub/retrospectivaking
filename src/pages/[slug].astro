@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Abertura from '../components/Abertura.astro';
+import Intro from '../components/Intro.astro';
+import Carta from '../components/Carta.astro';
+import Coroacao from '../components/Coroacao.astro';
+import PostDoAno from '../components/PostDoAno.astro';
+import Encerramento from '../components/Encerramento.astro';
+import { dados } from '../lib/site';
+
+export function getStaticPaths() {
+  const { clientes, erros } = dados();
+  if (erros.length) throw new Error(`Planilhas com erro. Rode "npm run validar".\n${erros.join('\n')}`);
+  return clientes.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+
+const { c } = Astro.props;
+---
+<Base
+  titulo={`${c.nome_exibicao} · Retrospectiva 2026`}
+  ogTitulo={`${c.nome_exibicao}, sua retrospectiva 2026 chegou 👑`}
+  descricao="Preparamos um resumo do seu ano com a King Marketing. Abre aí!"
+>
+  <main>
+    <Abertura />
+    <Intro c={c} />
+    <Carta c={c} />
+    <Coroacao c={c} />
+    <PostDoAno c={c} />
+    <Encerramento c={c} />
+  </main>
+</Base>

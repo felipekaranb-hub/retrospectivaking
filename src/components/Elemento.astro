@@ -1,0 +1,21 @@
+---
+// Objeto 3D de imagens/elementos/. Se o PNG não existir, mostra um emoji como placeholder.
+// Dimensionado pela ALTURA visual (os objetos têm proporções diferentes).
+import { Image } from 'astro:assets';
+import { elemento } from '../lib/imagens';
+
+const PLACEHOLDER: Record<string, string> = {
+  coroa: '👑', 'rei-xadrez': '♚', trofeu: '🏆', microfone: '🎤', 'coracao-like': '❤️', celular: '📱',
+  bola: '⚽', santinho: '🗳️', 'sol-el-nino': '☀️', 'gorro-natal': '🎅', calendario: '📅', foguete: '🚀',
+  confete: '🎉', holofote: '🔦',
+};
+
+interface Props { nome: string; altura?: number; class?: string }
+const { nome, altura = 120, class: classe } = Astro.props;
+const img = elemento(nome);
+---
+{img
+  ? <Image src={img} alt="" aria-hidden="true" class:list={['elemento', classe]}
+      height={altura * 2} style={`height:${altura}px;width:auto`} loading="lazy" />
+  : <span class:list={['elemento', 'placeholder', classe]} aria-hidden="true"
+      style={`font-size:${altura * 0.8}px;line-height:1`}>{PLACEHOLDER[nome] ?? '★'}</span>}

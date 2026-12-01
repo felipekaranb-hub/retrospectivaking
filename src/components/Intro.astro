@@ -1,0 +1,48 @@
+---
+// 4.1 Introdução — "Que ano, hein?"
+import { Image } from 'astro:assets';
+import { imagem } from '../lib/imagens';
+
+const { c } = Astro.props;
+const logo = imagem('clientes', c.logo_arquivo);
+---
+<section class="tela" aria-label="Introdução">
+  {logo && <Image src={logo} alt={`Logo ${c.nome_exibicao}`} width={192} class="logo-cliente" />}
+  <h1 class="display grande">Seja bem-vindo à sua retrospectiva, <span class="destaque">{c.nome_exibicao}</span>.</h1>
+  <p>
+    {c.chegouDepois
+      ? <>Aqui a gente vai falar sobre o seu ano, desde que você chegou, em {c.mesInicioNome}…</>
+      : <>Aqui a gente vai falar sobre o seu ano…</>}
+  </p>
+  <p class="display media">…e que ano, hein?</p>
+</section>
+
+<section class="tela linha" aria-label="O ano voando">
+  <ol>
+    {c.linhaDoTempo.map((item) => (
+      <li class:list={['display', { riscado: item.riscado, selo: item.selo, final: item.final }]}>
+        {item.riscado ? <s>{item.texto}</s> : item.texto}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="tela" aria-label="Transição">
+  <p class="media-texto">No meio de tanta coisa acontecendo, alguém segurou as pontas do seu Instagram.</p>
+  <p class="display grande destaque">Prazer, sou eu.</p>
+</section>
+
+<style>
+  .logo-cliente { width: 96px; height: 96px; object-fit: contain; }
+  .grande { font-size: clamp(2.6rem, 12vw, 4.5rem); }
+  .media { font-size: clamp(2rem, 9vw, 3rem); }
+  .media-texto { font-size: 1.4rem; font-weight: 600; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  li { font-size: clamp(2.4rem, 13vw, 4.5rem); }
+  li.riscado { opacity: 0.3; }
+  li.selo {
+    color: var(--fundo); background: var(--amarelo); padding: 6px 12px; border-radius: 12px;
+    font-size: clamp(1.8rem, 9vw, 3rem); justify-self: start;
+  }
+  li.final { color: var(--amarelo); }
+</style>
