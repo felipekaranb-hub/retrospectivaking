@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import { logoKing } from '../lib/imagens';
+
+interface Props { tamanho?: 'p' | 'g' }
+const { tamanho = 'p' } = Astro.props;
+const logo = logoKing();
+---
+{logo
+  ? <Image src={logo} alt="King Marketing" class:list={['logo', tamanho]} width={tamanho === 'g' ? 480 : 240} />
+  : <span class:list={['logo-texto', tamanho]} role="img" aria-label="King Marketing">KING<br />MARKETING</span>}
+
+<style>
+  .logo.p { width: 120px; }
+  .logo.g { width: 220px; }
+  .logo-texto {
+    display: inline-block;
+    font-family: var(--display);
+    color: var(--amarelo);
+    line-height: 0.9;
+    text-transform: uppercase;
+  }
+  .logo-texto.p { font-size: 1.5rem; }
+  .logo-texto.g { font-size: 3.5rem; }
+</style>

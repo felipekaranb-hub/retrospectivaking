@@ -1,0 +1,24 @@
+---
+// 4.4 O post do ano. O card compartilhável (9:16) e os botões entram na etapa 6.
+import { Image } from 'astro:assets';
+import { imagem } from '../lib/imagens';
+
+const { c } = Astro.props;
+const post = imagem('posts', c.melhor_post_arquivo);
+---
+<section class="tela" aria-label="O post do ano">
+  <h2 class="display titulo">E o prêmio de post do ano vai para…</h2>
+  {post && (
+    <figure class="moldura">
+      <Image src={post} alt={`O post do ano de ${c.nome_exibicao}`} width={720} loading="lazy" />
+    </figure>
+  )}
+  {c.melhor_post_destaque && <p class="display destaque legenda">{c.melhor_post_destaque}</p>}
+</section>
+
+<style>
+  .titulo { font-size: clamp(2.2rem, 11vw, 3.6rem); }
+  .moldura { margin: 0; padding: 10px; border: 4px solid var(--amarelo); border-radius: 20px; }
+  .moldura :global(img) { border-radius: 10px; width: 100%; }
+  .legenda { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+</style>

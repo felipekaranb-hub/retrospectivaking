@@ -1,0 +1,44 @@
+---
+// 4.3 A coroação — uma métrica por tela, na ordem fixa, pulando o que não existe.
+const { c } = Astro.props;
+const nomeCaixaAlta = c.nome_exibicao.toLocaleUpperCase('pt-BR');
+---
+<section class="tela gala" aria-label="A coroação">
+  <p class="display media">Senhoras e senhores…</p>
+  <p>com vocês, a estrela de 2026:</p>
+  <h2 class="display grande destaque">{nomeCaixaAlta} 👑</h2>
+</section>
+
+{c.metricas.map((m) => (
+  <section class:list={['tela', 'metrica', { especial: m.especial }]} aria-label={m.titulo}>
+    {m.especial && <p class="display media">🥁 Rufem os tambores…</p>}
+    <h3 class="rotulo">{m.titulo}</h3>
+    <p class="display numero destaque" data-valor={m.valor} data-tipo={m.tipo ?? 'numero'}>{m.formatado}</p>
+    <p class="frase">{m.frase}</p>
+  </section>
+))}
+
+{c.metricas.length > 0 && (
+  <section class="tela" aria-label="Resumo da coroação">
+    <h2 class="display media">
+      {c.chegouDepois ? <>Desde que você chegou, em {c.mesInicioNome}:</> : <>Seu 2026 em números</>}
+    </h2>
+    <ul class="bento">
+      {c.metricas.map((m) => (
+        <li><strong class="display">{m.formatado}</strong><span>{m.titulo}</span></li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .grande { font-size: clamp(2.8rem, 14vw, 5rem); overflow-wrap: anywhere; }
+  .media { font-size: clamp(2rem, 9vw, 3rem); }
+  .rotulo { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .numero { font-size: clamp(4.5rem, 26vw, 9rem); }
+  .frase { font-size: 1.3rem; font-weight: 600; }
+  .bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bento li { border: 3px solid var(--branco); border-radius: 18px; padding: 12px; display: grid; gap: 2px; }
+  .bento strong { font-size: 2rem; color: var(--amarelo); font-weight: 400; }
+  .bento span { font-size: 0.85rem; font-weight: 600; }
+</style>

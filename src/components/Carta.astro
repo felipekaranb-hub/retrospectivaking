@@ -1,0 +1,60 @@
+---
+// 4.2 Carta do atendimento + "Nossos números"
+import { Image } from 'astro:assets';
+import { imagem } from '../lib/imagens';
+
+const { c } = Astro.props;
+const a = c.atendimentoDados;
+const r = c.relacao;
+const selfie = imagem('atendimentos', a.selfie_arquivo);
+---
+<section class="tela carta" aria-label="Carta do atendimento">
+  <figure class="polaroid">
+    {selfie && <Image src={selfie} alt={`Ilustração de ${a.nome}`} width={480} />}
+    <figcaption>{a.nome} · King Marketing</figcaption>
+  </figure>
+
+  <h2 class="display titulo">Oi, {c.nome_exibicao}!</h2>
+  <p>Eu sou {a.nome}. No papel, sou <strong>{a.cargo_oficial}</strong>. Na prática, <strong>{a.cargo_real}</strong>.</p>
+  <p>Esse ano a minha trilha sonora foi <strong>{a.musica_titulo}</strong>, de {a.musica_artista}.</p>
+  {a.spotifyEmbed && (
+    <iframe class="spotify" src={a.spotifyEmbed} title={`${a.musica_titulo}, de ${a.musica_artista}, no Spotify`}
+      width="100%" height="152" loading="lazy" allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"></iframe>
+  )}
+  <p>Meu hobby (ou vício, a gente não julga) foi <strong>{a.hobby_ou_vicio}</strong>.</p>
+  <p>E uma coisa que você não sabe sobre mim: <strong>{a.coisa_que_nao_sabe}</strong>.</p>
+</section>
+
+<section class="tela" aria-label="Nossos números">
+  <h2 class="display titulo">Nossos números</h2>
+  <ul class="bento">
+    <li><strong class="display num">{r.rel_mensagens}</strong> mensagens trocadas <em>(e contando)</em></li>
+    <li>Áudio mais longo: <strong class="display num">{r.rel_audio_mais_longo_min} minutos</strong> <em>(virou podcast)</em></li>
+    <li>Resposta mais tarde: <strong class="display num">{r.rel_resposta_mais_tarde}</strong> <em>(atendimento King não dorme, só cochila)</em></li>
+    <li>Emoji oficial da nossa amizade: <strong class="num emoji">{r.rel_emoji}</strong></li>
+    <li>Frase que eu mais te falei: <strong>“{a.frase_padrao}”</strong> — <strong class="display num">{r.rel_frase_vezes}x</strong></li>
+  </ul>
+</section>
+
+<section class="tela" aria-label="Transição para a coroação">
+  <p class="media-texto">Mas chega de falar de mim.</p>
+  <p class="display grande destaque">Hoje a noite é sua.</p>
+  <p class="media-texto">Ajeita a coroa, que o tapete já tá estendido. 👑</p>
+</section>
+
+<style>
+  .polaroid {
+    margin: 0 auto 8px; background: #fff; color: #1d1d1b; padding: 12px 12px 8px;
+    width: min(220px, 60vw); transform: rotate(-4deg); border-radius: 4px;
+  }
+  .polaroid figcaption { text-align: center; font-weight: 600; font-size: 0.9rem; padding-top: 6px; }
+  .titulo { font-size: clamp(2.2rem, 10vw, 3.4rem); }
+  .spotify { border: 0; border-radius: 12px; }
+  .grande { font-size: clamp(2.6rem, 12vw, 4.5rem); }
+  .media-texto { font-size: 1.4rem; font-weight: 600; }
+  .bento { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .bento li { border: 3px solid var(--branco); border-radius: 20px; padding: 16px; }
+  .bento em { color: var(--cinza); }
+  .num { display: block; font-size: 2.4rem; color: var(--amarelo); font-weight: 400; }
+  .emoji { font-size: 3rem; }
+</style>

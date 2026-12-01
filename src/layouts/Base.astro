@@ -1,0 +1,30 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  titulo: string;
+  descricao?: string;
+  ogTitulo?: string;
+}
+const { titulo, descricao = 'A retrospectiva 2026 da King Marketing.', ogTitulo = titulo } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- Privacidade: nenhuma página entra no Google. Não bloquear no robots.txt. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1d1d1b" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <!-- Prévia do WhatsApp: nunca com números. og:image entra na etapa 6. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content={ogTitulo} />
+    <meta property="og:description" content={descricao} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
