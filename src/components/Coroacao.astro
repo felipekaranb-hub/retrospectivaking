@@ -51,7 +51,7 @@ const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
     </h2>
     <ul class="bento">
       {c.metricas.map((m, i) => (
-        <li class:list={['card', CORES_CARD[i % CORES_CARD.length], { largo: i === 0 || m.formatado.length > 7 }]} data-surge>
+        <li class:list={['card', CORES_CARD[i % CORES_CARD.length], { largo: i === 0 || m.formatado.length > 7 || m.titulo.split(" ").some((p) => p.length >= 14) }]} data-surge>
           <strong class="num">{m.formatado}</strong>
           <span class="rotulo">{m.titulo}</span>
         </li>
