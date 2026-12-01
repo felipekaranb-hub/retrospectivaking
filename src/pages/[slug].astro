@@ -6,6 +6,7 @@ import Carta from '../components/Carta.astro';
 import Coroacao from '../components/Coroacao.astro';
 import PostDoAno from '../components/PostDoAno.astro';
 import Encerramento from '../components/Encerramento.astro';
+import Letreiro from '../components/Letreiro.astro';
 import { dados } from '../lib/site';
 
 export function getStaticPaths() {
@@ -21,12 +22,21 @@ const { c } = Astro.props;
   ogTitulo={`${c.nome_exibicao}, sua retrospectiva 2026 chegou 👑`}
   descricao="Preparamos um resumo do seu ano com a King Marketing. Abre aí!"
 >
+  <Abertura />
   <main>
-    <Abertura />
     <Intro c={c} />
+    <Letreiro cores={['amarelo', 'lilas']} />
     <Carta c={c} />
+    <Letreiro cores={['lilas', 'amarelo']} />
     <Coroacao c={c} />
+    <Letreiro cores={['azul', 'amarelo']} />
     <PostDoAno c={c} />
+    <Letreiro cores={['amarelo', 'branco']} />
     <Encerramento c={c} />
   </main>
 </Base>
+
+<script>
+  import { iniciarAnimacoes } from '../scripts/animacoes';
+  iniciarAnimacoes();
+</script>

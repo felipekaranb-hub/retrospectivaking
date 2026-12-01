@@ -2,47 +2,100 @@
 // 4.1 Introdução — "Que ano, hein?"
 import { Image } from 'astro:assets';
 import { imagem } from '../lib/imagens';
+import Elemento from './Elemento.astro';
 
 const { c } = Astro.props;
 const logo = imagem('clientes', c.logo_arquivo);
 ---
-<section class="tela" aria-label="Introdução">
+<section class="tela t-amarelo intro xadrez" id="intro" aria-label="Introdução">
+  <span class="chip">Retrospectiva 2026</span>
+  <Elemento nome="rei-xadrez" altura={120} pos="top:6%;right:2%" vel={0.35} giro={12} />
+  <Elemento nome="celular" altura={110} pos="bottom:4%;left:-5%" vel={-0.2} giro={-12} />
   {logo && <Image src={logo} alt={`Logo ${c.nome_exibicao}`} width={192} class="logo-cliente" />}
-  <h1 class="display grande">Seja bem-vindo à sua retrospectiva, <span class="destaque">{c.nome_exibicao}</span>.</h1>
-  <p>
+  <h1 class="display g2" data-palavras>Seja bem-vindo à sua retrospectiva, <span class="destaque">{c.nome_exibicao}</span>.</h1>
+  <p class="frase" data-palavras>
     {c.chegouDepois
       ? <>Aqui a gente vai falar sobre o seu ano, desde que você chegou, em {c.mesInicioNome}…</>
       : <>Aqui a gente vai falar sobre o seu ano…</>}
   </p>
-  <p class="display media">…e que ano, hein?</p>
+  <p class="display g2 hein" data-palavras>…e que ano, hein?</p>
 </section>
 
-<section class="tela linha" aria-label="O ano voando">
+<section class="tela t-escuro linha xadrez" id="linha" aria-label="O ano voando">
+  <span class="chip">01 · Que ano, hein?</span>
+  {c.linhaDoTempo.filter((i) => i.elemento && !i.riscado).map((i, n, todos) => (
+    <Elemento nome={i.elemento} altura={210} pos="top:9%;right:4%" vel={0}
+      giro={n % 2 ? 10 : -10} class:list={['obj-linha', n === todos.length - 1 && 'ultimo']} />
+  ))}
   <ol>
     {c.linhaDoTempo.map((item) => (
-      <li class:list={['display', { riscado: item.riscado, selo: item.selo, final: item.final }]}>
-        {item.riscado ? <s>{item.texto}</s> : item.texto}
+      <li class:list={{ riscado: item.riscado, selo: item.selo, final: item.final }}
+        data-mes={item.mes ?? c.mesInicio} data-elemento={!item.riscado ? item.elemento : undefined}>
+        <span class="display">{item.riscado ? <s>{item.texto}</s> : item.texto}</span>
       </li>
     ))}
   </ol>
+  <div class="regua" aria-hidden="true">
+    <div class="trilha"><span class="enche" id="regua-enche"></span></div>
+    <div class="meses">
+      {['J','F','M','A','M','J','J','A','S','O','N','D'].map((m, i) => (
+        <span class:list={{ antes: i + 1 < c.mesInicio }}>{m}</span>
+      ))}
+    </div>
+  </div>
 </section>
 
-<section class="tela" aria-label="Transição">
-  <p class="media-texto">No meio de tanta coisa acontecendo, alguém segurou as pontas do seu Instagram.</p>
-  <p class="display grande destaque">Prazer, sou eu.</p>
+<section class="tela t-azul xadrez" id="prazer" aria-label="Transição">
+  <Elemento nome="celular" altura={150} pos="top:7%;right:-6%" vel={0.3} giro={12} />
+  <p class="frase" data-palavras>No meio de tanta coisa acontecendo, alguém segurou as pontas do seu marketing.</p>
+  <p class="display g1 destaque" data-palavras>Prazer, sou eu.</p>
 </section>
 
 <style>
-  .logo-cliente { width: 96px; height: 96px; object-fit: contain; }
-  .grande { font-size: clamp(2.6rem, 12vw, 4.5rem); }
-  .media { font-size: clamp(2rem, 9vw, 3rem); }
-  .media-texto { font-size: 1.4rem; font-weight: 600; }
-  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  li { font-size: clamp(2.4rem, 13vw, 4.5rem); }
-  li.riscado { opacity: 0.3; }
-  li.selo {
-    color: var(--fundo); background: var(--amarelo); padding: 6px 12px; border-radius: 12px;
-    font-size: clamp(1.8rem, 9vw, 3rem); justify-self: start;
+  .logo-cliente {
+    width: 84px; height: 84px; object-fit: contain; border-radius: 50%;
+    background: var(--branco); border: var(--borda); padding: 4px;
   }
-  li.final { color: var(--amarelo); }
+  .intro { justify-content: center; }
+  .hein { margin-top: 8px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  li { font-size: clamp(2.2rem, 12vw, 3.6rem); }
+  li .display { display: inline-block; }
+  li.riscado { opacity: 0.35; }
+  li.selo { justify-self: start; margin: 6px 0; }
+  li.selo .display {
+    color: var(--tinta); background: var(--amarelo); padding: 8px 14px; border-radius: 14px;
+    font-size: clamp(1.35rem, 6.6vw, 2.4rem); border: var(--borda); box-shadow: 4px 4px 0 var(--lilas);
+    white-space: nowrap; text-shadow: none;
+  }
+  li.final { color: var(--amarelo); margin-top: 6px; }
+  .regua { margin-top: 18px; }
+  .trilha { height: 10px; border-radius: 99px; background: #444; overflow: hidden; border: 2px solid #555; }
+  .enche { display: block; height: 100%; background: var(--amarelo); transform-origin: left; }
+  .meses { display: grid; grid-template-columns: repeat(12, 1fr); margin-top: 6px; font-weight: 800; font-size: 0.75rem; text-align: center; color: var(--cinza); }
+  .meses .antes { opacity: 0.35; text-decoration: line-through; }
+
+  /* Sem animação: lista estática, só o último objeto aparece, pequeno. */
+  :global(.obj-linha) { opacity: 0; }
+  :global(.obj-linha.ultimo) { opacity: 1; }
+  :global(html:not(.anima) .obj-linha img) { height: 96px !important; }
+
+  /* Com animação: uma palavra gigante por vez no centro, objeto grande em cima. */
+  :global(html.anima) .linha { justify-content: flex-end; padding-bottom: 28px; }
+  :global(html.anima) .linha ol {
+    flex: 1; display: grid; place-items: center; padding-top: 46%; grid-template-columns: 100%;
+  }
+  :global(html.anima) .linha li {
+    grid-area: 1 / 1; text-align: center; justify-self: center; margin: 0; max-width: 100%;
+    font-size: clamp(3rem, 15vw, 5.6rem); opacity: 0; text-wrap: balance; padding: 0 6px;
+  }
+  :global(html.anima) .linha li.selo .display { font-size: clamp(1.8rem, 8.5vw, 3rem); white-space: normal; }
+  :global(html.anima) .linha li.final { font-size: clamp(2.6rem, 12.5vw, 4.6rem); }
+  :global(html.anima .obj-linha) { top: 8% !important; right: auto !important; left: 50% !important; }
+  :global(html.anima .obj-linha::before) {
+    content: ''; position: absolute; inset: 4%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(circle, rgb(201 182 255 / 0.45), transparent 68%);
+    transform: scale(1.5);
+  }
+  :global(html.anima) .regua .enche { transform: scaleX(0); }
 </style>

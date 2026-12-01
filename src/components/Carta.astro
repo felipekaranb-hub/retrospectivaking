@@ -2,20 +2,23 @@
 // 4.2 Carta do atendimento + "Nossos números"
 import { Image } from 'astro:assets';
 import { imagem } from '../lib/imagens';
+import Elemento from './Elemento.astro';
 
 const { c } = Astro.props;
 const a = c.atendimentoDados;
 const r = c.relacao;
 const selfie = imagem('atendimentos', a.selfie_arquivo);
 ---
-<section class="tela carta" aria-label="Carta do atendimento">
+<section class="tela t-creme carta" aria-label="Carta do atendimento">
+  <span class="chip">02 · Uma carta pra você</span>
+  <Elemento nome="microfone" altura={110} pos="top:4%;right:2%" vel={0.25} giro={10} />
   <figure class="polaroid">
     {selfie && <Image src={selfie} alt={`Ilustração de ${a.nome}`} width={480} />}
     <figcaption>{a.nome} · King Marketing</figcaption>
   </figure>
 
-  <h2 class="display titulo">Oi, {c.nome_exibicao}!</h2>
-  <p>Eu sou {a.nome}. No papel, sou <strong>{a.cargo_oficial}</strong>. Na prática, <strong>{a.cargo_real}</strong>.</p>
+  <h2 class="display g2">Oi, <span class="destaque">{c.nome_exibicao}</span>!</h2>
+  <p>Eu sou {a.nome}. No papel, sou <strong>{a.cargo_oficial}</strong>. Na prática, <strong class="marca-texto">{a.cargo_real}</strong>.</p>
   <p>Esse ano a minha trilha sonora foi <strong>{a.musica_titulo}</strong>, de {a.musica_artista}.</p>
   {a.spotifyEmbed && (
     <iframe class="spotify" src={a.spotifyEmbed} title={`${a.musica_titulo}, de ${a.musica_artista}, no Spotify`}
@@ -25,36 +28,66 @@ const selfie = imagem('atendimentos', a.selfie_arquivo);
   <p>E uma coisa que você não sabe sobre mim: <strong>{a.coisa_que_nao_sabe}</strong>.</p>
 </section>
 
-<section class="tela" aria-label="Nossos números">
-  <h2 class="display titulo">Nossos números</h2>
+<section class="tela t-lilas" aria-label="Nossos números">
+  <span class="chip">02 · Nossos números</span>
+  <Elemento nome="celular" altura={120} pos="top:3%;right:-4%" vel={0.3} giro={14} />
+  <h2 class="display g2">Nossos<br />números</h2>
   <ul class="bento">
-    <li><strong class="display num">{r.rel_mensagens}</strong> mensagens trocadas <em>(e contando)</em></li>
-    <li>Áudio mais longo: <strong class="display num">{r.rel_audio_mais_longo_min} minutos</strong> <em>(virou podcast)</em></li>
-    <li>Resposta mais tarde: <strong class="display num">{r.rel_resposta_mais_tarde}</strong> <em>(atendimento King não dorme, só cochila)</em></li>
-    <li>Emoji oficial da nossa amizade: <strong class="num emoji">{r.rel_emoji}</strong></li>
-    <li>Frase que eu mais te falei: <strong>“{a.frase_padrao}”</strong> — <strong class="display num">{r.rel_frase_vezes}x</strong></li>
+    <li class="card c-escuro largo" data-surge>
+      <strong class="num" style="color:var(--amarelo)">{r.rel_mensagens}</strong>
+      <span class="rotulo">mensagens trocadas <em>(e contando)</em></span>
+    </li>
+    <li class="card c-amarelo" data-surge>
+      <span class="rotulo">Áudio mais longo</span>
+      <strong class="num">{r.rel_audio_mais_longo_min} min</strong>
+      <em>(virou podcast)</em>
+    </li>
+    <li class="card c-azul" data-surge>
+      <span class="rotulo">Resposta mais tarde</span>
+      <strong class="num">{r.rel_resposta_mais_tarde}</strong>
+      <em>(atendimento King não dorme, só cochila)</em>
+    </li>
+    <li class="card c-branco largo frase-card" data-surge>
+      <span class="rotulo">Emoji oficial da nossa amizade</span>
+      <strong class="emoji vezes-num">{r.rel_emoji}</strong>
+    </li>
+    <li class="card c-amarelo largo frase-card" data-surge>
+      <span class="rotulo">Frase que eu mais te falei</span>
+      <strong class="citacao">“{a.frase_padrao}”</strong>
+      <strong class="num vezes-num">{r.rel_frase_vezes}<span class="vezes">x</span></strong>
+    </li>
   </ul>
 </section>
 
-<section class="tela" aria-label="Transição para a coroação">
-  <p class="media-texto">Mas chega de falar de mim.</p>
-  <p class="display grande destaque">Hoje a noite é sua.</p>
-  <p class="media-texto">Ajeita a coroa, que o tapete já tá estendido. 👑</p>
+<section class="tela t-escuro xadrez" id="noite" aria-label="Transição para a coroação">
+  <Elemento nome="coroa" altura={170} pos="top:8%;left:50%;margin-left:-105px" vel={0} giro={-6} id="coroa-cai" />
+  <div class="espaco" aria-hidden="true"></div>
+  <p class="frase" data-palavras>Mas chega de falar de mim.</p>
+  <p class="display g1 destaque" data-palavras>Hoje a noite é sua.</p>
+  <p class="frase" data-palavras>Ajeita a coroa, que o tapete já tá estendido. 👑</p>
 </section>
 
 <style>
+  .carta { justify-content: flex-start; padding-top: 72px; }
+  .carta p { margin: 0; }
   .polaroid {
-    margin: 0 auto 8px; background: #fff; color: #1d1d1b; padding: 12px 12px 8px;
-    width: min(220px, 60vw); transform: rotate(-4deg); border-radius: 4px;
+    margin: 0 0 8px; background: #fff; color: var(--tinta); padding: 12px 12px 10px;
+    width: min(210px, 56vw); transform: rotate(-5deg); border-radius: 6px; border: var(--borda);
+    box-shadow: 6px 6px 0 var(--tinta); position: relative;
   }
-  .polaroid figcaption { text-align: center; font-weight: 600; font-size: 0.9rem; padding-top: 6px; }
-  .titulo { font-size: clamp(2.2rem, 10vw, 3.4rem); }
-  .spotify { border: 0; border-radius: 12px; }
-  .grande { font-size: clamp(2.6rem, 12vw, 4.5rem); }
-  .media-texto { font-size: 1.4rem; font-weight: 600; }
-  .bento { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .bento li { border: 3px solid var(--branco); border-radius: 20px; padding: 16px; }
-  .bento em { color: var(--cinza); }
-  .num { display: block; font-size: 2.4rem; color: var(--amarelo); font-weight: 400; }
-  .emoji { font-size: 3rem; }
+  /* fita adesiva */
+  .polaroid::before {
+    content: ''; position: absolute; top: -14px; left: 50%; width: 92px; height: 28px;
+    transform: translateX(-50%) rotate(4deg); background: rgb(201 182 255 / 0.85);
+    border: 2px solid rgb(29 29 27 / 0.15);
+  }
+  .polaroid figcaption { text-align: center; font-weight: 600; font-size: 0.85rem; padding-top: 6px; }
+  .marca-texto { background: var(--amarelo); padding: 0 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .spotify { border: 0; border-radius: 14px; }
+  .emoji { font-size: 2.8rem; line-height: 1.1; }
+  .vezes { font-size: 0.7em; }
+  .citacao { font-size: 1.35rem; line-height: 1.25; }
+  .frase-card { position: relative; padding-right: 96px; min-height: 0; }
+  .vezes-num { position: absolute; right: 16px; top: 50%; translate: 0 -50%; font-size: 2.8rem; }
+  .espaco { height: 150px; }
 </style>

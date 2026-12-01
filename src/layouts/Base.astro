@@ -23,6 +23,14 @@ const { titulo, descricao = 'A retrospectiva 2026 da King Marketing.', ogTitulo 
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content={ogTitulo} />
     <meta property="og:description" content={descricao} />
+    <script is:inline>
+      // Antes da pintura: liga as animações só se houver JS e o usuário não pediu movimento reduzido.
+      (function () {
+        var h = document.documentElement;
+        h.classList.add('js');
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('anima');
+      })();
+    </script>
   </head>
   <body>
     <slot />

@@ -1,15 +1,18 @@
 ---
 // 4.5 Encerramento
 import LogoKing from './LogoKing.astro';
+import Elemento from './Elemento.astro';
 
 const { c } = Astro.props;
 const a = c.atendimentoDados;
 const linkWhats = `https://wa.me/${a.whatsapp}?text=${encodeURIComponent('Vi minha retrospectiva! 👑')}`;
 ---
-<section class="tela" aria-label="Encerramento">
-  <p class="media-texto">2026 foi histórico. Mas, cá entre nós…</p>
-  <p class="display grande destaque">2027 vai ser ainda maior.</p>
-  <p class="media-texto">Bora pra próxima? 🚀</p>
+<section class="tela t-lilas fim xadrez" aria-label="Encerramento">
+  <span class="chip">05 · Até 2027</span>
+  <Elemento nome="foguete" altura={150} pos="top:3%;right:-2%" vel={0.6} giro={20} />
+  <p class="frase" data-palavras>2026 foi histórico. Mas, cá entre nós…</p>
+  <p class="display g1" data-palavras>2027 vai ser ainda maior.</p>
+  <p class="frase">Bora pra próxima? 🚀</p>
   <p class="assinatura">
     Com carinho,<br />
     <strong>{a.nome}</strong> e todo o time <strong>King Marketing</strong> 👑
@@ -19,8 +22,8 @@ const linkWhats = `https://wa.me/${a.whatsapp}?text=${encodeURIComponent('Vi min
 </section>
 
 <style>
-  .grande { font-size: clamp(2.8rem, 14vw, 5rem); }
-  .media-texto { font-size: 1.4rem; font-weight: 600; }
-  .assinatura { margin-top: 16px; }
-  .logo { margin-top: 32px; }
+  .fim { padding-top: 120px; }
+  .assinatura { margin: 8px 0 0; }
+  .logo { margin-top: 24px; }
+  .logo :global(.logo-texto) { color: var(--tinta); }
 </style>
