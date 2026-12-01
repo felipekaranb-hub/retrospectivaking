@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { url } from '../lib/site';
 
 interface Props {
   titulo: string;
@@ -7,6 +8,8 @@ interface Props {
   ogTitulo?: string;
 }
 const { titulo, descricao = 'A retrospectiva 2026 da King Marketing.', ogTitulo = titulo } = Astro.props;
+// Prévia genérica da campanha (sem números). Precisa ser endereço absoluto.
+const ogImagem = new URL(url('previa-whatsapp.png'), Astro.site).href;
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -18,11 +21,17 @@ const { titulo, descricao = 'A retrospectiva 2026 da King Marketing.', ogTitulo 
     <meta name="theme-color" content="#1d1d1b" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
-    <!-- Prévia do WhatsApp: nunca com números. og:image entra na etapa 6. -->
+    <!-- Prévia do WhatsApp: nunca com números. -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content={ogTitulo} />
     <meta property="og:description" content={descricao} />
+    <meta property="og:image" content={ogImagem} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sua retrospectiva 2026 chegou. King Marketing." />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // Antes da pintura: liga as animações só se houver JS e o usuário não pediu movimento reduzido.
       (function () {

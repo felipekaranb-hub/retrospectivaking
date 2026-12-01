@@ -21,8 +21,12 @@ Prévia para aprovação: https://felipekaranb-hub.github.io/retrospectivaking/
 npm install
 npm run validar   # confere planilhas e imagens e lista o que aparece em cada cliente
 npm run dev       # site local
-npm run build     # valida + gera dist/ + saida/links.csv
+npm run build     # valida + gera dist/ (páginas, cards e prévia do WhatsApp) + saida/links.csv
+npm run checklist # confere no dist/ os itens automáticos da seção 8 do briefing
 ```
+
+Cada cliente ganha, ao lado da página, o card `retrospectiva-2026.png` (1080×1920, gerado no build com Satori + resvg).
+A prévia do WhatsApp (`previa-whatsapp.png`, 1200×630) é a mesma para todos e não tem números.
 
 ## Variáveis de ambiente
 
