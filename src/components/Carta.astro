@@ -47,16 +47,14 @@ const selfie = imagem('atendimentos', a.selfie_arquivo);
       <strong class="num">{r.rel_resposta_mais_tarde}</strong>
       <em>(atendimento King não dorme, só cochila)</em>
     </li>
-    <li class="card c-branco" data-surge>
+    <li class="card c-branco largo frase-card" data-surge>
       <span class="rotulo">Emoji oficial da nossa amizade</span>
-      <strong class="emoji">{r.rel_emoji}</strong>
+      <strong class="emoji vezes-num">{r.rel_emoji}</strong>
     </li>
-    <li class="card c-amarelo" data-surge>
+    <li class="card c-amarelo largo frase-card" data-surge>
       <span class="rotulo">Frase que eu mais te falei</span>
-      <strong class="num">{r.rel_frase_vezes}<span class="vezes">x</span></strong>
-    </li>
-    <li class="card c-branco largo" data-surge>
       <strong class="citacao">“{a.frase_padrao}”</strong>
+      <strong class="num vezes-num">{r.rel_frase_vezes}<span class="vezes">x</span></strong>
     </li>
   </ul>
 </section>
@@ -88,6 +86,8 @@ const selfie = imagem('atendimentos', a.selfie_arquivo);
   .spotify { border: 0; border-radius: 14px; }
   .emoji { font-size: 2.8rem; line-height: 1.1; }
   .vezes { font-size: 0.7em; }
-  .citacao { font-size: 1.3rem; line-height: 1.3; }
+  .citacao { font-size: 1.35rem; line-height: 1.25; }
+  .frase-card { position: relative; padding-right: 96px; min-height: 0; }
+  .vezes-num { position: absolute; right: 16px; top: 50%; translate: 0 -50%; font-size: 2.8rem; }
   .espaco { height: 150px; }
 </style>

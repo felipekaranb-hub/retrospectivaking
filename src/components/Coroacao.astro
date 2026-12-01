@@ -13,6 +13,12 @@ const OBJETO: Record<string, string> = {
   vendas: 'coroa', faturamento: 'trofeu', roas: 'foguete',
 };
 const TEMAS = ['t-amarelo', 't-escuro', 't-lilas', 't-azul'];
+// Objetos amarelos somem em painel amarelo: lá usamos um objeto escuro.
+const AMARELOS = new Set(['coroa', 'foguete', 'coracao-like', 'sol-el-nino', 'gorro-natal', 'calendario']);
+const objeto = (chave: string, tema: string) => {
+  const o = OBJETO[chave] ?? 'coroa';
+  return tema === 't-amarelo' && AMARELOS.has(o) ? (chave === 'novos_seguidores' || chave === 'curtidas' ? 'celular' : 'rei-xadrez') : o;
+};
 // Nunca no canto superior esquerdo, onde fica a etiqueta.
 const POSICOES = ['top:7%;right:-4%', 'bottom:5%;right:-3%', 'bottom:6%;left:-4%'];
 const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
@@ -32,7 +38,7 @@ const CORES_CARD = ['c-amarelo', 'c-lilas', 'c-azul', 'c-branco', 'c-escuro'];
   <section class:list={['tela', 'metrica', 'xadrez', m.especial ? 't-escuro' : TEMAS[i % TEMAS.length], { especial: m.especial }]}
     aria-label={m.titulo}>
     <span class="chip">👑 {String(i + 1).padStart(2, '0')} de {String(c.metricas.length).padStart(2, '0')}</span>
-    <Elemento nome={OBJETO[m.chave] ?? 'coroa'} altura={m.especial ? 150 : 120}
+    <Elemento nome={objeto(m.chave, m.especial ? 't-escuro' : TEMAS[i % TEMAS.length])} altura={m.especial ? 150 : 120}
       pos={m.especial ? 'top:6%;right:4%' : POSICOES[i % POSICOES.length]} vel={0.3} giro={i % 2 ? -12 : 12} />
     {m.especial && <p class="display g3 tambores" data-tambores>🥁 Rufem os tambores…</p>}
     <h3 class="rotulo">{m.titulo}</h3>

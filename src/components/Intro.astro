@@ -9,8 +9,8 @@ const logo = imagem('clientes', c.logo_arquivo);
 ---
 <section class="tela t-amarelo intro xadrez" id="intro" aria-label="Introdução">
   <span class="chip">Retrospectiva 2026</span>
-  <Elemento nome="coroa" altura={110} pos="top:5%;right:-4%" vel={0.35} giro={14} />
-  <Elemento nome="calendario" altura={100} pos="bottom:4%;left:-5%" vel={-0.2} giro={-10} />
+  <Elemento nome="rei-xadrez" altura={120} pos="top:6%;right:2%" vel={0.35} giro={12} />
+  <Elemento nome="celular" altura={110} pos="bottom:4%;left:-5%" vel={-0.2} giro={-12} />
   {logo && <Image src={logo} alt={`Logo ${c.nome_exibicao}`} width={192} class="logo-cliente" />}
   <h1 class="display g2" data-palavras>Seja bem-vindo à sua retrospectiva, <span class="destaque">{c.nome_exibicao}</span>.</h1>
   <p class="frase" data-palavras>
@@ -47,7 +47,7 @@ const logo = imagem('clientes', c.logo_arquivo);
 
 <section class="tela t-azul xadrez" id="prazer" aria-label="Transição">
   <Elemento nome="celular" altura={150} pos="top:7%;right:-6%" vel={0.3} giro={12} />
-  <p class="frase" data-palavras>No meio de tanta coisa acontecendo, alguém segurou as pontas do seu Instagram.</p>
+  <p class="frase" data-palavras>No meio de tanta coisa acontecendo, alguém segurou as pontas do seu marketing.</p>
   <p class="display g1 destaque" data-palavras>Prazer, sou eu.</p>
 </section>
 
