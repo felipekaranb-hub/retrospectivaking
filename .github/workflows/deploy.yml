@@ -34,6 +34,8 @@ jobs:
       - run: npm ci
       - name: Validar planilhas e gerar o site
         run: npm run build
+      - name: Checklist da seção 8 (para o deploy se algo falhar)
+        run: npm run checklist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

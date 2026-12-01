@@ -3,9 +3,13 @@
 import { Image } from 'astro:assets';
 import { imagem } from '../lib/imagens';
 import Elemento from './Elemento.astro';
+import { url } from '../lib/site';
 
 const { c } = Astro.props;
 const post = imagem('posts', c.melhor_post_arquivo);
+const cardPng = url(`${c.slug}/retrospectiva-2026.png`);
+const cardPrevia = url(`${c.slug}/card-previa.webp`);
+const nomeArquivo = `retrospectiva-2026-${c.slug.replace(/-[a-z0-9]{6}$/, '')}.png`;
 ---
 <section class="tela t-preto post" aria-label="O post do ano">
   <span class="chip">04 · O post do ano</span>
@@ -20,6 +24,19 @@ const post = imagem('posts', c.melhor_post_arquivo);
   {c.melhor_post_destaque && <p class="display g3 destaque">{c.melhor_post_destaque}</p>}
 </section>
 
+<section class="tela t-lilas compartilhe xadrez" aria-label="Card para compartilhar">
+  <span class="chip">04 · Pro seu story</span>
+  <Elemento nome="coroa" altura={90} pos="bottom:3%;left:-3%" vel={0.3} giro={-14} />
+  <h2 class="display g2" data-palavras>Bota no story, que você merece.</h2>
+  <img class="card-img" src={cardPrevia} width="540" height="960" loading="lazy" decoding="async"
+    alt={`Card da retrospectiva 2026 de ${c.nome_exibicao}`} data-surge />
+  <div class="botoes">
+    <a class="botao" href={cardPng} download={nomeArquivo}>Baixar imagem</a>
+    <button class="botao claro" id="compartilhar" type="button" hidden
+      data-card={cardPng} data-arquivo={nomeArquivo} data-titulo={`${c.nome_exibicao} · Retrospectiva 2026`}>Compartilhar</button>
+  </div>
+</section>
+
 <style>
   .holofote {
     position: absolute; inset: 0; z-index: 0;
@@ -32,4 +49,15 @@ const post = imagem('posts', c.melhor_post_arquivo);
     box-shadow: 0 0 0 4px var(--amarelo), 8px 8px 0 4px var(--lilas); transform: rotate(-2deg);
   }
   .moldura :global(img) { border-radius: 14px; width: 100%; }
+  .compartilhe { align-items: center; text-align: center; padding-top: 80px; }
+  .compartilhe h2 { align-self: stretch; text-align: left; }
+  .card-img {
+    width: min(270px, 66vw); height: auto; border-radius: 20px; border: var(--borda);
+    box-shadow: 8px 8px 0 var(--tinta); transform: rotate(2deg); background: var(--fundo);
+  }
+  .botoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
+  .botoes .botao { align-self: auto; }
+  .botao.claro { background: var(--branco); color: var(--tinta); box-shadow: 4px 4px 0 var(--tinta); }
+  button.botao { cursor: pointer; font-family: inherit; }
+  button.botao[hidden] { display: none; }
 </style>

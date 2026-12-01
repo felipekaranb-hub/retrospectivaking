@@ -17,4 +17,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory', assets: '_assets' },
   devToolbar: { enabled: false },
+  // resvg é binário nativo: não empacotar.
+  vite: { ssr: { external: ['@resvg/resvg-js'] } },
 });
